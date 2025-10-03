@@ -1,0 +1,8 @@
+tests/*_test
+tests/stl_map_compare
+examples/*_example
+.cache
+*.o
+*.so
+*.a
+compile_commands.json
