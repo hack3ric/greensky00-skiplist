@@ -6,6 +6,7 @@ CFLAGS = \
 
 CFLAGS += -Wall
 CFLAGS += -O3
+# CFLAGS += -DATOMIC_WRAPPER
 #CFLAGS += -fsanitize=address -fuse-ld=gold
 
 CXXFLAGS = $(CFLAGS) \

@@ -94,6 +94,14 @@
 
     #ifdef ATOMIC_WRAPPER
         // TODO: atomic wrapper
+        #define MOR                         __ATOMIC_RELAXED
+        #define ATM_GET(var)                (var)
+        #define ATM_LOAD(var, val)          ((val) = (var))
+        #define ATM_STORE(var, val)         ((var) = (val))
+        #define ATM_CAS(var, exp, val)      \
+                ({ bool result = (var) == (exp); if (result) { (var) = (val); } result; })
+        #define ATM_FETCH_ADD(var, val)     ({ auto result = var; var += val; result; })
+        #define ATM_FETCH_SUB(var, val)     ({ auto result = var; var -= val; result; })
     #else
         #define MOR                         __ATOMIC_RELAXED
         #define ATM_GET(var)                (var)
