@@ -52,7 +52,7 @@ struct _skiplist_node;
     typedef std::atomic<uint32_t>          atm_uint32_t;
 #else
     typedef struct _skiplist_node*         atm_node_ptr;
-    typedef uint8_t                        atm_bool;
+    typedef bool                           atm_bool;
     typedef uint8_t                        atm_uint8_t;
     typedef uint16_t                       atm_uint16_t;
     typedef uint32_t                       atm_uint32_t;

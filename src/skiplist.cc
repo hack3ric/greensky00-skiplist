@@ -90,16 +90,30 @@
         #define thread_local /*_Thread_local*/
     #endif
 
-    #define MOR                         __ATOMIC_RELAXED
-    #define ATM_GET(var)                (var)
-    #define ATM_LOAD(var, val)          __atomic_load(&(var), &(val), MOR)
-    #define ATM_STORE(var, val)         __atomic_store(&(var), &(val), MOR)
-    #define ATM_CAS(var, exp, val)      \
-            __atomic_compare_exchange(&(var), &(exp), &(val), 1, MOR, MOR)
-    #define ATM_FETCH_ADD(var, val)     __atomic_fetch_add(&(var), (val), MOR)
-    #define ATM_FETCH_SUB(var, val)     __atomic_fetch_sub(&(var), (val), MOR)
-    #define ALLOC_(type, var, count)    \
-            (var) = (type*)calloc(count, sizeof(type))
+    #include <string.h>
+
+    #ifdef ATOMIC_WRAPPER
+        // TODO: atomic wrapper
+    #else
+        #define MOR                         __ATOMIC_RELAXED
+        #define ATM_GET(var)                (var)
+        #define ATM_LOAD(var, val)          __atomic_load(&(var), &(val), MOR)
+        #define ATM_STORE(var, val)         __atomic_store(&(var), &(val), MOR)
+        #define ATM_CAS(var, exp, val)      \
+                __atomic_compare_exchange(&(var), &(exp), &(val), 1, MOR, MOR)
+        #define ATM_FETCH_ADD(var, val)     __atomic_fetch_add(&(var), (val), MOR)
+        #define ATM_FETCH_SUB(var, val)     __atomic_fetch_sub(&(var), (val), MOR)
+    #endif
+
+    // #define ALLOC_(type, var, count)    \
+    //         (var) = (type*)calloc(count, sizeof(type))
+    #define ALLOC_(type, var, count)            \
+        (var) = ({                              \
+            size_t sz = (count) * sizeof(type); \
+            type* buf = (type*)malloc(sz);      \
+            memset(buf, 0, sz);                 \
+            buf;                                \
+        })
     #define FREE_(var)                  free(var)
 #endif
 
@@ -520,6 +534,7 @@ insert_retry:
                 // check if `cur_node->next` has been changed from `next_node`.
                 skiplist_node* next_node_again =
                     _sl_next(slist, cur_node, cur_layer, NULL, NULL);
+                // FIX: compiler complains about lack of NULL checking of next_node_again
                 ATM_FETCH_SUB(next_node_again->ref_count, 1);
                 if (next_node_again != next_node) {
                     __SLD_NC_INS(cur_node, next_node, top_layer, cur_layer);
